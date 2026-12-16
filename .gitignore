@@ -1,0 +1,21 @@
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Local secrets & overrides (never commit plaintext credentials)
+*.local.yaml
+*.secret.yaml
+*.secrets.yaml
+.env
+.env.*
+!.env.example
+
+# Build & Helm temporary artifacts
+charts/*.tgz
+*.tgz
+dist/
+build/
+tmp/
