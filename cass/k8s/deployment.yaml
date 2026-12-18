@@ -1,0 +1,105 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cass
+  namespace: cass
+  labels:
+    app.kubernetes.io/name: cass
+    app.kubernetes.io/part-of: tla
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cass
+  template:
+    metadata:
+      labels:
+        app: cass
+        app.kubernetes.io/name: cass
+        app.kubernetes.io/part-of: tla
+    spec:
+      securityContext:
+        runAsUser: 1000
+        runAsNonRoot: true
+        fsGroup: 1000
+      initContainers:
+        - name: wait-for-elasticsearch
+          image: busybox:1.36
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          command:
+            - sh
+            - -c
+            - |
+              until wget -q -T 5 -O /dev/null http://elasticsearch.elasticsearch.svc.cluster.local:9200; do
+                echo "Waiting for Elasticsearch..."
+                sleep 2
+              done
+              echo "Elasticsearch is ready."
+        - name: wait-for-keycloak
+          image: busybox:1.36
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          command:
+            - sh
+            - -c
+            - |
+              echo "Checking Keycloak readiness..."
+              until wget -q -T 5 -O /dev/null http://keycloak.keycloak.svc.cluster.local:9000/health/ready \
+                 || wget -q -T 5 -O /dev/null http://keycloak.keycloak.svc.cluster.local/realms/master; do
+                echo "Waiting for Keycloak..."
+                sleep 3
+              done
+              echo "Keycloak is ready."
+      containers:
+        - name: cass
+          # Pin to a specific release tag in production overlays.
+          image: cassproject/cass:latest
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: cass-config
+          env:
+            - name: CASS_OIDC_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: cass-oidc-secret
+                  key: client-secret
+          resources:
+            requests:
+              cpu: 250m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+          readinessProbe:
+            httpGet:
+              path: /api/ping
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/ping
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          volumeMounts:
+            - name: etc
+              mountPath: /app/etc
+      volumes:
+        - name: etc
+          persistentVolumeClaim:
+            claimName: cass-etc
+

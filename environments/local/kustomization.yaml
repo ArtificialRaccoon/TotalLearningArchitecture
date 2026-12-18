@@ -1,0 +1,34 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../platform/cert-manager
+  - ../../platform/istio
+  - ../../platform/elasticsearch
+  - ../../platform/postgres
+  - ../../keycloak/k8s
+  - ../../cass/k8s
+
+patches:
+  - target:
+      group: networking.istio.io
+      version: v1
+      kind: VirtualService
+      name: cass
+      namespace: cass
+    patch: |-
+      - op: replace
+        path: /spec/gateways
+        value:
+          - istio-system/local-gateway
+  - target:
+      group: networking.istio.io
+      version: v1
+      kind: VirtualService
+      name: keycloak
+      namespace: keycloak
+    patch: |-
+      - op: replace
+        path: /spec/gateways
+        value:
+          - istio-system/local-gateway

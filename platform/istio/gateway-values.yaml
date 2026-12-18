@@ -1,0 +1,26 @@
+# Helm values for istio/gateway (istio-ingressgateway in istio-system)
+# Installed via scripts/install-cluster-addons.sh
+labels:
+  istio: ingressgateway
+
+service:
+  type: LoadBalancer
+  ports:
+    - name: status-port
+      port: 15021
+      targetPort: 15021
+    - name: http2
+      port: 80
+      targetPort: 80
+    - name: https
+      port: 443
+      targetPort: 443
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+

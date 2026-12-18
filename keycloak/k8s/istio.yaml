@@ -1,0 +1,27 @@
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: keycloak
+spec:
+  mtls:
+    # Switch to STRICT once all services communicating with Keycloak have Istio sidecars.
+    mode: PERMISSIVE
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: keycloak
+  namespace: keycloak
+spec:
+  hosts:
+    - keycloak.example.com
+  gateways:
+    - istio-ingress/https-gateway
+  http:
+    - route:
+        - destination:
+            host: keycloak.keycloak.svc.cluster.local
+            port:
+              number: 80
+

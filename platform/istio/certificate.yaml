@@ -1,0 +1,22 @@
+# Wildcard / multi-SAN TLS certificate for the Istio local-gateway.
+# Issued by cert-manager's tla-ca-issuer into istio-system so the gateway can mount it.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: tla-gateway-tls
+  namespace: istio-system
+spec:
+  secretName: tla-gateway-tls
+  duration: 2160h # 90 days
+  renewBefore: 360h
+  issuerRef:
+    name: tla-ca-issuer
+    kind: ClusterIssuer
+    group: cert-manager.io
+  dnsNames:
+    - "*.example.com"
+    - "cass.example.com"
+    - "keycloak.example.com"
+    - "moodle.example.com"
+    - "openequella.example.com"
+

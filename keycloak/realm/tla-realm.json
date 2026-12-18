@@ -1,0 +1,106 @@
+{
+  "realm": "tla",
+  "enabled": true,
+  "displayName": "Total Learning Architecture",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "roles": {
+    "realm": [
+      {
+        "name": "tla-admin",
+        "description": "Administrator role across TLA services"
+      },
+      {
+        "name": "tla-instructor",
+        "description": "Instructor / content author role"
+      },
+      {
+        "name": "tla-learner",
+        "description": "Learner role"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "cass-client",
+      "name": "CaSS",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${env.CASS_OIDC_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "rootUrl": "https://cass.example.com",
+      "baseUrl": "https://cass.example.com/",
+      "redirectUris": [
+        "https://cass.example.com/*"
+      ],
+      "webOrigins": [
+        "https://cass.example.com"
+      ]
+    },
+    {
+      "clientId": "https://portal.example.mygo1.com",
+      "name": "Go1 (SAML Stub)",
+      "description": "Disabled SAML 2.0 stub for Go1 portal SSO. Replace placeholder URLs with your Go1 Entity ID and ACS URL, then enable.",
+      "enabled": false,
+      "protocol": "saml",
+      "frontchannelLogout": true,
+      "redirectUris": [
+        "https://portal.example.mygo1.com/*"
+      ],
+      "attributes": {
+        "saml.assertion.signature": "true",
+        "saml.server.signature": "true",
+        "saml.client.signature": "false",
+        "saml.authnstatement": "true",
+        "saml_name_id_format": "email",
+        "saml_force_name_id_format": "true",
+        "saml_assertion_consumer_url_post": "https://portal.example.mygo1.com/auth/saml/acs"
+      },
+      "protocolMappers": [
+        {
+          "name": "email",
+          "protocol": "saml",
+          "protocolMapper": "saml-user-property-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "email",
+            "friendly.name": "email",
+            "attribute.name": "email",
+            "attribute.nameformat": "Basic"
+          }
+        },
+        {
+          "name": "firstName",
+          "protocol": "saml",
+          "protocolMapper": "saml-user-property-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "firstName",
+            "friendly.name": "firstName",
+            "attribute.name": "firstName",
+            "attribute.nameformat": "Basic"
+          }
+        },
+        {
+          "name": "lastName",
+          "protocol": "saml",
+          "protocolMapper": "saml-user-property-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "lastName",
+            "friendly.name": "lastName",
+            "attribute.name": "lastName",
+            "attribute.nameformat": "Basic"
+          }
+        }
+      ]
+    }
+  ]
+}
+

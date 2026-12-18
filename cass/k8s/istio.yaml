@@ -1,0 +1,27 @@
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: cass
+spec:
+  mtls:
+    # Switch to STRICT once all services communicating with CaSS have Istio sidecars.
+    mode: PERMISSIVE
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: cass
+  namespace: cass
+spec:
+  hosts:
+    - cass.example.com
+  gateways:
+    - istio-ingress/https-gateway
+  http:
+    - route:
+        - destination:
+            host: cass.cass.svc.cluster.local
+            port:
+              number: 80
+

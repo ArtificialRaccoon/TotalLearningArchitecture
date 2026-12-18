@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: cass-etc
+  namespace: cass
+spec:
+  # Uses the cluster's default StorageClass.
+  # Override accessModes (e.g., ReadWriteMany) and storageClassName in an
+  # environment overlay if scaling beyond a single replica.
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+

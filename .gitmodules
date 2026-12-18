@@ -2,7 +2,3 @@
 	path = moodle/upstream
 	url = https://github.com/moodle/moodle.git
 	shallow = true
-[submodule "cass/upstream"]
-	path = cass/upstream
-	url = https://github.com/cassproject/CASS.git
-	shallow = true
